@@ -3,10 +3,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace Aula_MVVM_HTTPClient.ViewModels
 {
@@ -40,6 +42,31 @@ namespace Aula_MVVM_HTTPClient.ViewModels
         [ObservableProperty]
         public ObservableCollection<Post> _posts;
 
-        
+        public ICommand GetPostsCommand => new Command(async () => await LoadPostsAsync());
+
+        private async Task LoadPostsAsync()
+        {
+            var url = $"{baseUrl}posts";
+            //Concatenação --> https://jsonplaceholder.typicode.com/posts
+
+            try
+            {
+                var response = await client.GetAsync(url);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    string content = await response.Content.ReadAsStringAsync();
+                    Posts = JsonSerializer.Deserialize<ObservableCollection<Post>>(content, _serializerOptions);
+                    
+                    //OnPropertyChanged(nameof(Posts));
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+            }
+        }
+
+
     }
 }

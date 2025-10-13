@@ -1,22 +1,17 @@
 
-
-using Aula_MVVM_HTTPClient.Models;
+using Aula_MVVM_HTTPClient.ViewModels;
 
 namespace Aula_MVVM_HTTPClient.Views;
 
 public partial class PostView : ContentPage
 {
+	PostViewModel viewModel;
+	
 	public PostView()
 	{
-		InitializeComponent();
-
-		var post = new Post
-		{
-			Id = 1,
-			UserId = 1,
-			Title = "Test",
-			Body = "Test",
-		};
-		BindingContext = post;
+		InitializeComponent();	
+		viewModel = new PostViewModel();
+		BindingContext = viewModel;
+	
 	}
 }
