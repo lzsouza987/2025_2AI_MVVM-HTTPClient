@@ -43,6 +43,36 @@ namespace Aula_MVVM_HTTPClient.ViewModels
         public ObservableCollection<Post> _posts;
 
         public ICommand GetPostsCommand => new Command(async () => await LoadPostsAsync());
+        public ICommand SendPostCommand => new Command(async () => await SendPostAsync());
+
+        private async Task SendPostAsync()
+        {
+            var url = $"{baseUrl}posts";
+
+            try
+            {
+                Post postagem = new Post();
+                postagem.UserId = _UserId;
+                postagem.Title = _Title;
+                postagem.Body = _Body;
+
+                string jsonString = JsonSerializer.Serialize(postagem);
+                HttpContent httpContent = new StringContent(jsonString);
+
+                var response = await client.PostAsync(url, httpContent);
+
+                if(response.StatusCode == System.Net.HttpStatusCode.Created)
+                {
+                    string content = await response.Content.ReadAsStringAsync();
+                    Post postEnviado = JsonSerializer.Deserialize<Post>(content, _serializerOptions);
+                    Posts.Add(postEnviado);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);                
+            }
+        }
 
         private async Task LoadPostsAsync()
         {
@@ -51,12 +81,25 @@ namespace Aula_MVVM_HTTPClient.ViewModels
 
             try
             {
+                if (_Id != 0)
+                    url = $"{url}/{_Id}";
+
                 var response = await client.GetAsync(url);
 
                 if (response.IsSuccessStatusCode)
                 {
                     string content = await response.Content.ReadAsStringAsync();
-                    Posts = JsonSerializer.Deserialize<ObservableCollection<Post>>(content, _serializerOptions);
+
+                    if (_Id != 0)
+                    {
+                        Posts.Clear();
+                        Post postFiltrado = JsonSerializer.Deserialize<Post>(content, _serializerOptions);
+                        Posts.Add(postFiltrado);
+                    }
+                    else
+                    {
+                        Posts = JsonSerializer.Deserialize<ObservableCollection<Post>>(content, _serializerOptions);
+                    }
                     
                     //OnPropertyChanged(nameof(Posts));
                 }

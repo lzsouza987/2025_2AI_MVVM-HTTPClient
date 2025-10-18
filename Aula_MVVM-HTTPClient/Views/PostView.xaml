@@ -6,8 +6,14 @@
     <ScrollView>
         <VerticalStackLayout>
 
+            <Entry Placeholder="Id Post" Text="{Binding Id}" Margin="5" />
+            <Entry Placeholder="Id do Usuário" Text="{Binding UserId}" Margin="5" />
+            <Entry Placeholder="Título" Text="{Binding Title}" Margin="5" />
+            <Entry Placeholder="Mensagem" Text="{Binding Body}" Margin="5" />
+
             <HorizontalStackLayout>
-                <Button Text="Carregar Posts" Command="{Binding GetPostsCommand}" />
+                <Button Text="Enviar Post" Command="{Binding SendPostCommand}" Margin="10" />
+                <Button Text="Carregar Posts" Command="{Binding GetPostsCommand}" Margin="10" />
             </HorizontalStackLayout>
 
             <CollectionView ItemsSource="{Binding Posts}">

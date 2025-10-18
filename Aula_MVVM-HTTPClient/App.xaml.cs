@@ -7,7 +7,7 @@ namespace Aula_MVVM_HTTPClient
         public App()
         {
             InitializeComponent();
-            MainPage = new PostView();
+            MainPage = new PostView();//TODO: Caso queira alterar a View Inicial. O local é aqui.
         }
 
         //protected override Window CreateWindow(IActivationState? activationState)
